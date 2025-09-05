@@ -103,12 +103,14 @@ function App() {
 
           if (hands.length > 0) {
             drawHand(hands[0], ctx);
-            
-            // Usa nosso classificador manual
             const gesture = classifyGesture(hands[0].keypoints);
-            setDetectedGesture(gesture);
-
+            // Se um gesto válido for detectado, atualiza o estado.
+            // Se for '' (nada), não faz nada, mantendo o último gesto na tela.
+            if (gesture) {
+              setDetectedGesture(gesture);
+            }
           } else {
+            // Se nenhuma mão for detectada, limpa o gesto.
             setDetectedGesture('');
           }
 
@@ -122,12 +124,17 @@ function App() {
 
   // Efeito para falar o gesto detectado
   useEffect(() => {
+    // Se um gesto é detectado E é diferente do último que falamos
     if (detectedGesture && detectedGesture !== lastSpokenGesture) {
       const utterance = new SpeechSynthesisUtterance(detectedGesture);
       utterance.lang = 'pt-BR';
       window.speechSynthesis.speak(utterance);
+      // Marca que já falamos este gesto
       setLastSpokenGesture(detectedGesture);
-    } else if (!detectedGesture) {
+    } 
+    // Se nenhum gesto está na tela, reseta o último gesto falado
+    // Isso permite que o mesmo gesto seja falado de novo na próxima vez que aparecer
+    else if (!detectedGesture) {
       setLastSpokenGesture('');
     }
   }, [detectedGesture, lastSpokenGesture]);
